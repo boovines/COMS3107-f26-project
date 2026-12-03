@@ -32,6 +32,16 @@ public class RestaurantProcessor {
         return Optional.empty();
     }
 
+    // 1.2 Implementation: getRestaurantInfo now does the rating lookup return an Optional<RestaurantSummary> in the class
+    public Optional<RestaurantSummary> getRestaurantInfo(String name) {
+        requireNonBlank(name, "Restaurant name");
+        for (Rating r : ratings) {
+            if (sameText(r.restaurant, name)) {
+                return Optional.of(buildSummary(r));
+            }
+        }
+        return Optional.empty();
+    }
 
     public List<RestaurantSummary> getRestaurantsInNeighborhood(String neighborhood) {
         requireNonBlank(neighborhood, "Neighborhood");
