@@ -1,3 +1,5 @@
+package restaurant;
+
 public class Main {
     public static void main(String[] args){
         InspectionReader ir = new InspectionReader("inspections.csv");
