@@ -1,3 +1,9 @@
+package restaurant.ui;
+
+import restaurant.common.Inspection;
+import restaurant.common.RestaurantSummary;
+import restaurant.processor.RestaurantProcessor;
+
 import java.util.List;
 import java.util.Optional;
 import java.util.Scanner;
