@@ -61,7 +61,7 @@ public class RestaurantProcessor {
             }
         }
 
-        results.sort((a, b) -> a.restaurant.compareToIgnoreCase(b.restaurant));
+        results.sort((a, b) -> a.restaurant.compareToIgnoreCase(b.restaurant)); // lambda expression for 1.3
         return results;
     }
 
