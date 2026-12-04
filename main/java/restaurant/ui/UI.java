@@ -53,8 +53,33 @@ public class UI {
         }
     }
 
+    public void doRestaurantsInCuisine(Scanner scanner){
+        System.out.println("Enter a neighborhood name: ");
+        String neighborhood = scanner.nextLine().trim();
+        System.out.println("Enter a cuisine type: ");
+        String cuisine = scanner.nextLine().trim();
+        List<RestaurantSummary> list = processor.getRestaurantsInCuisine(
+                neighborhood.toUpperCase(), cuisine.toUpperCase());
+        if (list.isEmpty()) {
+            System.out.println("No restaurants found");
+        } else {
+            list.forEach(r -> System.out.println(r));
+        }
+    }
+
+    public void doHighestRatedByCuisine(Scanner scanner){
+        System.out.println("Enter a neighborhood name: ");
+        String neighborhood = scanner.nextLine().trim();
+        List<RestaurantSummary> list = processor.getHighestRatedByCuisine(neighborhood.toUpperCase());
+        if (list.isEmpty()) {
+            System.out.println("No restaurants found");
+        } else {
+            list.forEach(r -> System.out.println(r));
+        }
+    }
+
     public void showMenu(){
-        System.out.println("1: Show inspection for restaurant\n2: Show restaurant info\n3: Get restaurants in neighborhood\n0: Exit");
+        System.out.println("1: Show inspection for restaurant\n2: Show restaurant info\n3: Get restaurants in neighborhood\n4: Get restaurants by cuisine in a neighborhood\n5: Get highest rated restaurant by cuisine in a neighborhood\n0: Exit");
     }
 
     public void start() {
@@ -76,6 +101,10 @@ public class UI {
                 doRestaurantInfo(scanner);
             } else if (option == 3){
                 doRestaurantsInNeighborhood(scanner);
+            } else if (option == 4){
+                doRestaurantsInCuisine(scanner);
+            } else if (option == 5){
+                doHighestRatedByCuisine(scanner);
             } else if (option == 0){
                 break;
             } else {

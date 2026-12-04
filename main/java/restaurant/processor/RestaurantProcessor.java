@@ -56,13 +56,7 @@ public class RestaurantProcessor {
     public List<RestaurantSummary> getRestaurantsInNeighborhood(String neighborhood) {
         requireNonBlank(neighborhood, "Neighborhood");
 
-        Set<String> zipsInNeighborhood = new HashSet<>();
-        for (ZipCode z : zipCodes) {
-            // System.out.println(z.neighborhood);
-            if (sameText(z.neighborhood, neighborhood)) {
-                zipsInNeighborhood.add(z.zip.trim());
-            }
-        }
+        Set<String> zipsInNeighborhood = zipsIn(neighborhood);
 
         List<RestaurantSummary> results = new ArrayList<>();
         for (Rating r : ratings) {
@@ -73,6 +67,72 @@ public class RestaurantProcessor {
 
         results.sort((a, b) -> a.restaurant.compareToIgnoreCase(b.restaurant)); // lambda expression for 1.3
         return results;
+    }
+
+    //2.1.1, get by cuisine and neighborhood
+    public List<RestaurantSummary> getRestaurantsInCuisine(String neighborhood, String cuisine) {
+        requireNonBlank(neighborhood, "Neighborhood");
+        requireNonBlank(cuisine, "Cuisine");
+
+        Set<String> zipsInNeighborhood = zipsIn(neighborhood);
+
+        List<RestaurantSummary> results = new ArrayList<>();
+        for (Rating r : ratings) {
+            if (r.zip != null && zipsInNeighborhood.contains(r.zip.trim())
+                    && sameText(r.cuisine, cuisine)) {
+                results.add(buildSummary(r));
+            }
+        }
+
+        results.sort((a, b) -> a.restaurant.compareToIgnoreCase(b.restaurant));
+        return results;
+    }
+
+    //2.2.2, get highest rated restuarant per cuisine in a neighborhood
+    public List<RestaurantSummary> getHighestRatedByCuisine(String neighborhood) {
+        requireNonBlank(neighborhood, "Neighborhood");
+
+        Set<String> zipsInNeighborhood = zipsIn(neighborhood);
+        Map<String, List<Rating>> byCuisine = new LinkedHashMap<>();
+        for (Rating r : ratings) {
+            if (r.zip == null || !zipsInNeighborhood.contains(r.zip.trim())) {
+                continue;
+            }
+            String cuisine = r.cuisine == null ? "" : r.cuisine.trim().toLowerCase();
+            byCuisine.computeIfAbsent(cuisine, key -> new ArrayList<>()).add(r);
+        }
+
+        List<RestaurantSummary> results = new ArrayList<>();
+        for (List<Rating> group : byCuisine.values()) {
+            double highest = Double.NEGATIVE_INFINITY;
+            for (Rating r : group) {
+                highest = Math.max(highest, ratingValue(r.rating));
+            }
+            for (Rating r : group) {
+                if (Double.compare(ratingValue(r.rating), highest) == 0) {
+                    results.add(buildSummary(r));
+                }
+            }
+        }
+
+        results.sort((a, b) -> {
+            int byCuisineName = a.cuisine.compareToIgnoreCase(b.cuisine);
+            if (byCuisineName != 0) {
+                return byCuisineName;
+            }
+            return a.restaurant.compareToIgnoreCase(b.restaurant);
+        });
+        return results;
+    }
+
+    private Set<String> zipsIn(String neighborhood) {
+        Set<String> zipsInNeighborhood = new HashSet<>();
+        for (ZipCode z : zipCodes) {
+            if (sameText(z.neighborhood, neighborhood)) {
+                zipsInNeighborhood.add(z.zip.trim());
+            }
+        }
+        return zipsInNeighborhood;
     }
 
     // ---------------------------------------------------------------------
@@ -105,6 +165,17 @@ public class RestaurantProcessor {
     private static void requireNonBlank(String value, String label) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException(label + " must not be empty.");
+        }
+    }
+
+    private static double ratingValue(String rating) {
+        if (rating == null || rating.isBlank()) {
+            return Double.NEGATIVE_INFINITY;
+        }
+        try {
+            return Double.parseDouble(rating.trim());
+        } catch (NumberFormatException e) {
+            return Double.NEGATIVE_INFINITY;
         }
     }
 }
